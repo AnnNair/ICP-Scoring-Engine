@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>ICP Scoring Engine Dashboard</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --tier-a: #3fb950;
+    --tier-b: #58a6ff;
+    --tier-c: #d29922;
+    --tier-d: #f85149;
+  }
+  * { box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    margin: 0;
+    padding: 32px;
+  }
+  h1 { font-size: 22px; margin-bottom: 4px; }
+  .subtitle { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+
+  .toolbar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+  button {
+    background: var(--accent);
+    color: #0d1117;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  button.secondary {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  button:hover { opacity: 0.85; }
+  select {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 7px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+  }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .panel h2 { font-size: 15px; margin: 0 0 14px 0; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+
+  form.scrape-form {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  form.scrape-form input, form.scrape-form select {
+    width: 100%;
+    padding: 8px 10px;
+    background: #0d1117;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-size: 13px;
+  }
+  form.scrape-form .full { grid-column: 1 / -1; }
+  form.scrape-form label { font-size: 11px; color: var(--muted); display: block; margin-bottom: 4px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+  tr:hover { background: rgba(255,255,255,0.02); }
+
+  .tier-badge {
+    display: inline-block;
+    width: 22px; height: 22px;
+    line-height: 22px;
+    text-align: center;
+    border-radius: 50%;
+    font-weight: 700;
+    font-size: 12px;
+    color: #0d1117;
+  }
+  .tier-A { background: var(--tier-a); }
+  .tier-B { background: var(--tier-b); }
+  .tier-C { background: var(--tier-c); }
+  .tier-D { background: var(--tier-d); }
+
+  .score-bar-track {
+    background: #21262d;
+    border-radius: 4px;
+    height: 6px;
+    width: 100px;
+    overflow: hidden;
+  }
+  .score-bar-fill { height: 100%; background: var(--accent); }
+
+  .intent-tag {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: #21262d;
+    color: var(--muted);
+    text-transform: capitalize;
+  }
+  .intent-high { color: var(--tier-a); }
+  .intent-medium { color: var(--tier-c); }
+  .intent-low { color: var(--muted); }
+
+  .empty-state { color: var(--muted); font-size: 13px; padding: 20px 0; text-align: center; }
+  .status-msg { font-size: 13px; margin-bottom: 12px; padding: 8px 12px; border-radius: 6px; display: none; }
+  .status-msg.show { display: block; }
+  .status-msg.ok { background: rgba(63,185,80,0.12); color: var(--tier-a); }
+  .status-msg.err { background: rgba(248,81,73,0.12); color: var(--tier-d); }
+
+  summary { cursor: pointer; color: var(--accent); font-size: 13px; margin-bottom: 12px; }
+</style>
+</head>
+<body>
+
+<h1>ICP Scoring Engine &amp; CRM Synchronizer</h1>
+<div class="subtitle">Lead ingestion → LLM qualification → ICP scoring → CRM sync, all in one pipeline.</div>
+
+<div class="toolbar">
+  <button onclick="loadSample()">Load Sample Leads</button>
+  <button class="secondary" onclick="refreshLeads()">Refresh</button>
+  <select id="tierFilter" onchange="refreshLeads()">
+    <option value="">All tiers</option>
+    <option value="A">Tier A and above</option>
+    <option value="B">Tier B and above</option>
+    <option value="C">Tier C and above</option>
+  </select>
+</div>
+
+<div id="statusMsg" class="status-msg"></div>
+
+<div class="panel">
+  <details>
+    <summary>+ Scrape &amp; ingest a lead from a live URL</summary>
+    <form class="scrape-form" onsubmit="scrapeAndIngest(event)">
+      <div>
+        <label>Company name</label>
+        <input id="f_company" required placeholder="Acme Corp" />
+      </div>
+      <div>
+        <label>Domain</label>
+        <input id="f_domain" placeholder="acme.com" />
+      </div>
+      <div>
+        <label>Industry</label>
+        <input id="f_industry" required placeholder="fintech" />
+      </div>
+      <div>
+        <label>Company size</label>
+        <select id="f_size">
+          <option value="1-10">1-10</option>
+          <option value="11-50">11-50</option>
+          <option value="51-200" selected>51-200</option>
+          <option value="201-1000">201-1000</option>
+          <option value="1000+">1000+</option>
+        </select>
+      </div>
+      <div>
+        <label>Country</label>
+        <input id="f_country" required placeholder="India" />
+      </div>
+      <div>
+        <label>Funding stage (optional)</label>
+        <input id="f_funding" placeholder="Series A" />
+      </div>
+      <div class="full">
+        <label>URL to scrape</label>
+        <input id="f_url" required placeholder="https://example.com/about" />
+      </div>
+      <div class="full">
+        <button type="submit">Scrape &amp; Score This Lead</button>
+      </div>
+    </form>
+  </details>
+</div>
+
+<div class="panel">
+  <h2>Scored Leads</h2>
+  <div id="leadsContainer">
+    <div class="empty-state">No leads yet — click "Load Sample Leads" to get started.</div>
+  </div>
+</div>
+
+<script>
+const API = "";
+
+function showStatus(msg, isError) {
+  const el = document.getElementById("statusMsg");
+  el.textContent = msg;
+  el.className = "status-msg show " + (isError ? "err" : "ok");
+  setTimeout(() => el.classList.remove("show"), 4000);
+}
+
+async function loadSample() {
+  try {
+    const res = await fetch(`${API}/leads/load-sample`, { method: "POST" });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "Failed to load sample leads");
+    showStatus(`Loaded ${data.processed} leads (${data.failed} failed).`, false);
+    await refreshLeads();
+  } catch (err) {
+    showStatus(err.message, true);
+  }
+}
+
+async function refreshLeads() {
+  const tier = document.getElementById("tierFilter").value;
+  const url = tier ? `${API}/leads?min_tier=${tier}` : `${API}/leads`;
+  try {
+    const res = await fetch(url);
+    const leads = await res.json();
+    renderLeads(leads);
+  } catch (err) {
+    showStatus("Failed to fetch leads: " + err.message, true);
+  }
+}
+
+function renderLeads(leads) {
+  const container = document.getElementById("leadsContainer");
+  if (!leads.length) {
+    container.innerHTML = '<div class="empty-state">No leads yet — click "Load Sample Leads" to get started.</div>';
+    return;
+  }
+  const rows = leads.map(l => `
+    <tr>
+      <td><strong>${escapeHtml(l.company_name)}</strong><br/><span style="color:var(--muted); font-size:11px;">${escapeHtml(l.domain || "")}</span></td>
+      <td>${escapeHtml(l.industry || "")}</td>
+      <td>${escapeHtml(l.company_size || "")}</td>
+      <td>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <div class="score-bar-track"><div class="score-bar-fill" style="width:${l.icp_score}%"></div></div>
+          <span>${l.icp_score}</span>
+        </div>
+      </td>
+      <td><span class="tier-badge tier-${l.tier}">${l.tier}</span></td>
+      <td><span class="intent-tag intent-${(l.intent_signal || "").toLowerCase()}">${escapeHtml(l.intent_signal || "")}</span></td>
+      <td style="max-width:260px; color:var(--muted); font-size:12px;">${escapeHtml(l.summary || "")}</td>
+      <td>${l.top_contact_name ? escapeHtml(l.top_contact_name) + "<br/><span style='color:var(--muted); font-size:11px;'>" + escapeHtml(l.top_contact_title || "") + "</span>" : "—"}</td>
+    </tr>
+  `).join("");
+
+  container.innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>Company</th>
+          <th>Industry</th>
+          <th>Size</th>
+          <th>ICP Score</th>
+          <th>Tier</th>
+          <th>Intent</th>
+          <th>Summary</th>
+          <th>Top Contact</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+  `;
+}
+
+async function scrapeAndIngest(event) {
+  event.preventDefault();
+  const payload = {
+    source: "dashboard_manual",
+    company_name: document.getElementById("f_company").value,
+    domain: document.getElementById("f_domain").value || null,
+    firmographics: {
+      industry: document.getElementById("f_industry").value,
+      company_size: document.getElementById("f_size").value,
+      country: document.getElementById("f_country").value,
+      tech_stack: [],
+      funding_stage: document.getElementById("f_funding").value || null,
+    },
+    contacts: [],
+    scrape_url: document.getElementById("f_url").value,
+  };
+
+  try {
+    const res = await fetch(`${API}/leads/scrape-and-ingest`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "Failed to scrape and ingest lead");
+    showStatus(`Scored "${data.company_name}": ${data.icp_score} (Tier ${data.tier})`, false);
+    event.target.reset();
+    await refreshLeads();
+  } catch (err) {
+    showStatus(err.message, true);
+  }
+}
+
+function escapeHtml(str) {
+  const div = document.createElement("div");
+  div.textContent = str ?? "";
+  return div.innerHTML;
+}
+
+refreshLeads();
+</script>
+</body>
+</html>

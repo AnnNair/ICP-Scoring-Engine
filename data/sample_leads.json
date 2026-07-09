@@ -1,0 +1,105 @@
+[
+  {
+    "source": "clay_export",
+    "company_name": "Voltra Payments",
+    "domain": "voltrapay.io",
+    "firmographics": {
+      "industry": "fintech",
+      "company_size": "51-200",
+      "estimated_arr_usd": 4200000,
+      "country": "India",
+      "tech_stack": ["Stripe", "AWS", "Salesforce"],
+      "funding_stage": "Series B"
+    },
+    "contacts": [
+      {
+        "full_name": "Priya Menon",
+        "title": "VP of Growth",
+        "email": "priya@voltrapay.io",
+        "seniority": "VP"
+      }
+    ],
+    "raw_scrape_text": "Voltra Payments is scaling fast after closing a $30M Series B. We're hiring aggressively across engineering and GTM as we expand into three new markets this year. Our checkout flow currently relies on a patchwork of manual reconciliation spreadsheets that our ops team maintains by hand.",
+    "unstructured_notes": "Found via LinkedIn job postings surge."
+  },
+  {
+    "source": "manual_scrape",
+    "company_name": "Bharat Grocers Co-op",
+    "domain": "bharatgrocers.in",
+    "firmographics": {
+      "industry": "retail",
+      "company_size": "11-50",
+      "country": "India",
+      "tech_stack": ["Shopify"],
+      "funding_stage": "seed"
+    },
+    "contacts": [
+      {
+        "full_name": "Ramesh Iyer",
+        "title": "Operations Manager",
+        "seniority": "Manager"
+      }
+    ],
+    "raw_scrape_text": "A regional grocery co-op serving Tier-2 cities. Currently exploring digital payment partnerships to reduce cash-handling overhead at partner stores.",
+    "unstructured_notes": null
+  },
+  {
+    "source": "apollo",
+    "company_name": "MedLink Diagnostics",
+    "domain": "medlinkdx.com",
+    "firmographics": {
+      "industry": "healthcare",
+      "company_size": "201-1000",
+      "estimated_arr_usd": 18000000,
+      "country": "India",
+      "tech_stack": ["Salesforce", "AWS"],
+      "funding_stage": "growth"
+    },
+    "contacts": [
+      {
+        "full_name": "Dr. Anjali Rao",
+        "title": "Chief Operating Officer",
+        "seniority": "C-Level"
+      }
+    ],
+    "raw_scrape_text": "MedLink Diagnostics operates a growing network of diagnostic labs and is partnering with regional hospital chains this quarter. Billing reconciliation across branches is still largely manual.",
+    "unstructured_notes": "Referral from existing customer."
+  },
+  {
+    "source": "clay_export",
+    "company_name": "Nimbus Freight Logistics",
+    "domain": "nimbusfreight.com",
+    "firmographics": {
+      "industry": "logistics",
+      "company_size": "201-1000",
+      "country": "India",
+      "tech_stack": [],
+      "funding_stage": null
+    },
+    "contacts": [],
+    "raw_scrape_text": "A long-established freight logistics operator. Website has not been updated in over a year; no recent news found.",
+    "unstructured_notes": null
+  },
+  {
+    "source": "clay_export",
+    "company_name": "Zentro Commerce",
+    "domain": "zentrocommerce.com",
+    "firmographics": {
+      "industry": "e-commerce",
+      "company_size": "1000+",
+      "estimated_arr_usd": 95000000,
+      "country": "India",
+      "tech_stack": ["Razorpay", "Shopify", "AWS", "HubSpot"],
+      "funding_stage": "public"
+    },
+    "contacts": [
+      {
+        "full_name": "Karan Shah",
+        "title": "Head of Payments Partnerships",
+        "seniority": "Director"
+      }
+    ],
+    "raw_scrape_text": "Zentro Commerce is one of the largest e-commerce marketplaces in the region, recently launching a new checkout experience and expanding payment partnerships to reduce transaction failures during peak sale events.",
+    "unstructured_notes": "High-value target account."
+  }
+]

@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+venv/
+.env
+data/crm.db
+.pytest_cache/
